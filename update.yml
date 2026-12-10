@@ -1,0 +1,44 @@
+name: 방송 기록 갱신
+
+on:
+  schedule:
+    - cron: "7 */3 * * *"    # 3시간마다 새로 올라온 다시보기만
+    - cron: "40 19 * * *"    # 매일 04:40(KST) 전체 다시 훑기
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: collect
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 다시보기 목록 수집
+        run: |
+          if [ "${{ github.event.schedule }}" = "40 19 * * *" ]; then
+            python scripts/collect.py --full
+          else
+            python scripts/collect.py
+          fi
+
+      - name: 바뀌었으면 커밋
+        run: |
+          git add data/broadcasts.json
+          if git diff --staged --quiet; then
+            echo "변경 없음"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "방송 기록 $(TZ=Asia/Seoul date +'%Y-%m-%d %H:%M')"
+          git push
