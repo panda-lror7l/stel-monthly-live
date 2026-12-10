@@ -62,6 +62,14 @@
     var c = rgb(hex);
     return (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
   }
+  // 어두운 상징색은 배경에 묻혀서 화면에서는 조금 밝게 쓴다
+  function tone(hex) {
+    var c = rgb(hex), l = lum(hex);
+    if (l >= 0.3) return hex;
+    var k = Math.min(0.45, (0.3 - l) / 0.3 * 0.5);
+    var m = c.map(function (v) { return Math.round(v + (255 - v) * k); });
+    return "#" + m.map(function (v) { return (v < 16 ? "0" : "") + v.toString(16); }).join("");
+  }
 
   /* ── 자료 준비 ─────────────────────────────────────── */
 
@@ -214,10 +222,10 @@
       var m = r.m;
       html += '<button type="button" class="mcard" data-member="' + m.id + '">' +
         '<span class="rank">' + (n + 1) + "</span>" +
-        '<span class="who"><span class="dot" style="background:' + m.color + '"></span>' +
+        '<span class="who"><span class="dot" style="background:' + tone(m.color) + '"></span>' +
         '<span class="nm">' + esc(m.name) + '</span><span class="genre">' + esc(m.gen) + "</span></span>" +
         '<span class="big">' + bigDur(r.st.total) + "</span>" +
-        '<span class="bar"><i style="width:' + Math.max(2, r.st.total / top * 100) + "%;background:" + m.color + '"></i></span>' +
+        '<span class="bar"><i style="width:' + Math.max(2, r.st.total / top * 100) + "%;background:" + tone(m.color) + '"></i></span>' +
         '<span class="sub"><b>' + r.st.count + "회</b> · 평균 " + fmtDur(r.st.avg) +
         (r.st.longest ? " · 최장 " + fmtDur(r.st.longest.dur) : "") + "</span>" +
         "</button>";
@@ -253,10 +261,10 @@
       var m = r.m;
       html += '<button type="button" class="mcard" data-member="' + m.id + '">' +
         '<span class="rank">' + (n + 1) + "</span>" +
-        '<span class="who"><span class="dot" style="background:' + m.color + '"></span>' +
+        '<span class="who"><span class="dot" style="background:' + tone(m.color) + '"></span>' +
         '<span class="nm">' + esc(m.name) + '</span><span class="genre">' + esc(m.gen) + "</span></span>" +
         '<span class="big">' + bigDur(r.total) + "</span>" +
-        '<span class="bar"><i style="width:' + Math.max(2, r.total / top * 100) + "%;background:" + m.color + '"></i></span>' +
+        '<span class="bar"><i style="width:' + Math.max(2, r.total / top * 100) + "%;background:" + tone(m.color) + '"></i></span>' +
         '<span class="sub"><b>' + r.count + "회</b> · 평균 " + fmtDur(r.total / r.count) +
         (r.longest ? " · 최장 " + fmtDur(r.longest.dur) : "") + "</span>" +
         "</button>";
@@ -309,7 +317,7 @@
     var st = statsFor(list);
 
     var html = '<div class="dhead"><button type="button" class="backbtn" data-back="1">← 목록</button>' +
-      '<div class="dtitle"><span class="dot" style="background:' + m.color + '"></span><h2>' + esc(m.name) + "</h2></div></div>";
+      '<div class="dtitle"><span class="dot" style="background:' + tone(m.color) + '"></span><h2>' + esc(m.name) + "</h2></div></div>";
     html += '<p class="dmeta">' + monthLabel(state.month) + (st.count ? " · " + st.count + "회 · " + fmtDur(st.total) : " · 방송 없음") +
       ' · <a href="https://chzzk.naver.com/' + m.chzzk + '" target="_blank" rel="noopener" style="color:#8e99ac">치지직 채널 ↗</a></p>';
 
@@ -349,16 +357,17 @@
       var ratio = maxDay ? sec / maxDay : 0;
       var a = (0.18 + 0.72 * ratio).toFixed(2);
       var cnt = list.filter(function (s) { return kst(s.start).d === d; }).length;
-      var light = lum(m.color) > 0.58;
+      var col = tone(m.color);
+      var light = lum(col) > 0.58;
       var fg = light ? "#10151e" : "#ffffff";
       var fgDim = light ? "rgba(16,21,30,.72)" : "rgba(255,255,255,.78)";
-      html += '<span class="cell has" style="background:' + rgba(m.color, a) + ";border-color:" + rgba(m.color, Math.min(0.9, a + 0.12)) +
+      html += '<span class="cell has" style="background:' + rgba(col, a) + ";border-color:" + rgba(col, Math.min(0.9, a + 0.12)) +
         '" title="' + mo + "월 " + d + "일 · " + cnt + "회 · " + fmtDur(sec) + '">' +
         '<span class="d" style="color:' + fgDim + '">' + d + "</span>" +
         '<span class="h" style="color:' + fg + '">' + hours(sec) + "</span></span>";
     }
-    html += '</div><div class="calle"><span>옅음</span><i style="background:' + rgba(m.color, 0.2) + '"></i><i style="background:' +
-      rgba(m.color, 0.55) + '"></i><i style="background:' + rgba(m.color, 0.9) + '"></i><span>진함 · 최대 ' + hours(maxDay) + "시간</span></div></div>";
+    html += '</div><div class="calle"><span>옅음</span><i style="background:' + rgba(col, 0.2) + '"></i><i style="background:' +
+      rgba(col, 0.55) + '"></i><i style="background:' + rgba(col, 0.9) + '"></i><span>진함 · 최대 ' + hours(maxDay) + "시간</span></div></div>";
     return html;
   }
 
