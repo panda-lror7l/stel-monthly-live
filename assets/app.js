@@ -41,8 +41,8 @@
   function bigDur(sec) {
     var p = durParts(sec);
     if (!p[0]) return p[1] + "<small>분</small>";
-    if (!p[1]) return p[0] + "<small>시간</small>";
-    return p[0] + "<small>시간</small> " + p[1] + "<small>분</small>";
+    if (!p[1]) return p[0].toLocaleString() + "<small>시간</small>";
+    return p[0].toLocaleString() + "<small>시간</small> " + p[1] + "<small>분</small>";
   }
   function hours(sec) { return Math.round(sec / 3600 * 10) / 10; }
   function monthLabel(m) { var a = m.split("-"); return a[0] + "년 " + Number(a[1]) + "월"; }
@@ -271,9 +271,10 @@
     totals.forEach(function (x) {
       var h = Math.max(x.total ? 3 : 0, Math.round(x.total / max * 98));
       var on = x.k === state.month ? " on" : "";
-      html += '<button type="button" class="barcol' + on + '" data-month="' + x.k + '">' +
-        (x.total && h > 34 ? '<span class="bv">' + Math.round(x.total / 3600) + "</span>" : "") +
-        '<span class="bb" style="height:' + h + "px" + (state.member ? "" : "") + '"></span></button>';
+      html += '<button type="button" class="barcol' + on + '" data-month="' + x.k + '" title="' + monthLabel(x.k) + " · " + Math.round(x.total / 3600).toLocaleString() + '시간 · ' + x.count + '회">' +
+        '<span class="bb" style="height:' + h + 'px">' +
+        (x.total && h > 34 ? '<b class="bv">' + Math.round(x.total / 3600) + "</b>" : "") +
+        "</span></button>";
     });
     html += '</div><div class="xaxis">';
     totals.forEach(function (x) {
@@ -283,7 +284,7 @@
     html += '</div></div>';
     var totalAll = totals.reduce(function (a, b) { return a + b.total; }, 0);
     html += '<p class="d" style="font-size:11px;color:#5f6a7d;margin:8px 2px 0">' + MONTHS.length + "개월 · 합계 " +
-      Math.round(totalAll / 3600) + "시간 (숫자는 시간, 세로 눈금은 최대 " + Math.round(max / 3600) + "시간)</p>";
+      Math.round(totalAll / 3600).toLocaleString() + "시간 · 막대 높이는 최대 " + Math.round(max / 3600).toLocaleString() + "시간 기준</p>";
     html += "</div>";
     return html;
   }
