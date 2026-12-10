@@ -92,6 +92,13 @@
     }
   }
 
+  function latestMonthOf(id) {
+    for (var i = STREAMS.length - 1; i >= 0; i--) {
+      if (MEMBERS[STREAMS[i].mi].id === id) return STREAMS[i].mk;
+    }
+    return null;
+  }
+
   function statsFor(list) {
     var total = 0, longest = null;
     (list || []).forEach(function (s) {
@@ -393,7 +400,14 @@
     var t = ev.target.closest("[data-tab]");
     if (t) { state.tab = t.getAttribute("data-tab"); state.member = null; render(); return; }
     var c = ev.target.closest("[data-member]");
-    if (c) { state.member = c.getAttribute("data-member"); state.tab = "month"; render(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+    if (c) {
+      state.member = c.getAttribute("data-member");
+      if (state.tab === "all") state.month = latestMonthOf(state.member) || state.month;
+      state.tab = "month";
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
     var b = ev.target.closest("[data-back]");
     if (b) { state.member = null; render(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
     var mb = ev.target.closest("[data-month]");
