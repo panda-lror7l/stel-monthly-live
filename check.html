@@ -11,7 +11,7 @@ window.__errs = [];
 window.addEventListener("error", function (e) { window.__errs.push((e.message || "error") + " @" + (e.filename||"").split("/").pop() + ":" + e.lineno); });
 window.addEventListener("unhandledrejection", function (e) { window.__errs.push("reject: " + (e.reason && e.reason.message || e.reason)); });
 </script>
-<link rel="stylesheet" href="assets/style.css?v=2">
+<link rel="stylesheet" href="assets/style.css?v=3">
 </head>
 <body>
 <header class="top">
@@ -43,7 +43,7 @@ window.addEventListener("unhandledrejection", function (e) { window.__errs.push(
   <p class="dim2">개인적으로 보려고 만든 비공식 페이지입니다.</p>
 </footer>
 
-<script src="assets/app.js?v=2"></script>
+<script src="assets/app.js?v=3"></script>
 <script>
 setTimeout(function(){
   var fail = performance.getEntriesByType("resource").filter(function(r){ return r.responseStatus && r.responseStatus >= 400; }).map(function(r){ return r.name.split("/").pop()+":"+r.responseStatus; });

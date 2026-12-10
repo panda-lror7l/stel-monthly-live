@@ -278,10 +278,14 @@
     });
     html += '</div><div class="xaxis">';
     totals.forEach(function (x) {
-      var p = x.k.split("-");
-      html += '<span class="xl">' + (p[1] === "01" ? "<i>" + p[0].slice(2) + "</i>" : "") + Number(p[1]) + "</span>";
+      html += '<span class="xl">' + Number(x.k.split("-")[1]) + "</span>";
     });
-    html += '</div></div>';
+    html += '</div><div class="xyear">';
+    totals.forEach(function (x) {
+      var p = x.k.split("-");
+      html += '<span class="xl">' + (p[1] === "01" ? "'" + p[0].slice(2) : "") + "</span>";
+    });
+    html += "</div></div>";
     var totalAll = totals.reduce(function (a, b) { return a + b.total; }, 0);
     html += '<p class="d" style="font-size:11px;color:#5f6a7d;margin:8px 2px 0">' + MONTHS.length + "개월 · 합계 " +
       Math.round(totalAll / 3600).toLocaleString() + "시간 · 막대 높이는 최대 " + Math.round(max / 3600).toLocaleString() + "시간 기준</p>";
