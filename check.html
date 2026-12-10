@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b0d12">
+<title>check</title>
+<script>
+window.__errs = [];
+window.addEventListener("error", function (e) { window.__errs.push((e.message || "error") + " @" + (e.filename||"").split("/").pop() + ":" + e.lineno); });
+window.addEventListener("unhandledrejection", function (e) { window.__errs.push("reject: " + (e.reason && e.reason.message || e.reason)); });
+</script>
+<link rel="stylesheet" href="assets/style.css?v=2">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <h1>스텔 방송 기록</h1>
+      <span>비공식 · 개인용</span>
+    </div>
+    <div class="monthbar" id="monthbar">
+      <button class="mbtn" id="prevMonth" type="button" aria-label="이전 달">‹</button>
+      <div class="mselwrap">
+        <select id="monthSel" aria-label="월 선택"></select>
+      </div>
+      <button class="mbtn" id="nextMonth" type="button" aria-label="다음 달">›</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+  <p class="loading" id="loading">기록 불러오는 중…</p>
+</main>
+
+<footer class="wrap">
+  <p id="footNote">
+    치지직에 <b>다시보기가 남아 있는 방송</b>만 집계합니다. 오래된 다시보기가 내려가면 그만큼 숫자도 줄어요.<br>
+    방송 시각은 다시보기 공개 시각에서 영상 길이를 뺀 값이라 실제 방송 시작과 몇 분 차이가 날 수 있고, 달과 날짜는 방송을 켠 날 기준으로 나눕니다.
+  </p>
+  <p class="dim2" id="stamp"></p>
+  <p class="dim2">개인적으로 보려고 만든 비공식 페이지입니다.</p>
+</footer>
+
+<script src="assets/app.js?v=2"></script>
+<script>
+setTimeout(function(){
+  var fail = performance.getEntriesByType("resource").filter(function(r){ return r.responseStatus && r.responseStatus >= 400; }).map(function(r){ return r.name.split("/").pop()+":"+r.responseStatus; });
+  var n = document.querySelectorAll(".mcard").length;
+  document.title = "RESULT errs=" + (window.__errs.length? window.__errs.join(" | ") : "0") + " fail=" + (fail.length?fail.join(","):"0") + " cards=" + n;
+}, 2500);
+</script></body>
+</html>
