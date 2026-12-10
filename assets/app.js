@@ -58,6 +58,10 @@
     return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
   }
   function rgba(hex, a) { var c = rgb(hex); return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a + ")"; }
+  function lum(hex) {
+    var c = rgb(hex);
+    return (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
+  }
 
   /* ── 자료 준비 ─────────────────────────────────────── */
 
@@ -174,10 +178,11 @@
     html += '<div class="sumhead"><h2>' + monthLabel(state.month) + "</h2><span>" + rangeText +
       (count ? " · " + rows.filter(function (r) { return r.st.count; }).length + "명 방송" : "") + "</span></div>";
     html += '<div class="kpis">';
+    var complete = !isLast;
     html += '<div class="kpi"><div class="l">총 방송 시간</div><div class="v">' + bigDur(total) + "</div>" +
-      (count ? deltaHTML(total, prevRows ? prevTotal : null) : "") + "</div>";
+      (count && complete ? deltaHTML(total, prevRows ? prevTotal : null) : "") + "</div>";
     html += '<div class="kpi"><div class="l">방송 횟수</div><div class="v">' + count + "<small>회</small></div>" +
-      (count ? deltaHTML(count, prevRows ? prevCount : null, "count") : "") + "</div>";
+      (count && complete ? deltaHTML(count, prevRows ? prevCount : null, "count") : "") + "</div>";
     html += '<div class="kpi"><div class="l">1회 평균</div><div class="v">' + (count ? bigDur(total / count) : "–") + "</div></div>";
     if (longest) {
       var lp = kst(longest.start);
@@ -332,10 +337,13 @@
       var ratio = maxDay ? sec / maxDay : 0;
       var a = (0.18 + 0.72 * ratio).toFixed(2);
       var cnt = list.filter(function (s) { return kst(s.start).d === d; }).length;
+      var light = lum(m.color) > 0.58;
+      var fg = light ? "#10151e" : "#ffffff";
+      var fgDim = light ? "rgba(16,21,30,.72)" : "rgba(255,255,255,.78)";
       html += '<span class="cell has" style="background:' + rgba(m.color, a) + ";border-color:" + rgba(m.color, Math.min(0.9, a + 0.12)) +
         '" title="' + mo + "월 " + d + "일 · " + cnt + "회 · " + fmtDur(sec) + '">' +
-        '<span class="d">' + d + "</span>" +
-        '<span class="h" style="color:' + (ratio > 0.45 ? "#fff" : "rgba(255,255,255,.82)") + '">' + hours(sec) + "</span></span>";
+        '<span class="d" style="color:' + fgDim + '">' + d + "</span>" +
+        '<span class="h" style="color:' + fg + '">' + hours(sec) + "</span></span>";
     }
     html += '</div><div class="calle"><span>옅음</span><i style="background:' + rgba(m.color, 0.2) + '"></i><i style="background:' +
       rgba(m.color, 0.55) + '"></i><i style="background:' + rgba(m.color, 0.9) + '"></i><span>진함 · 최대 ' + hours(maxDay) + "시간</span></div></div>";
